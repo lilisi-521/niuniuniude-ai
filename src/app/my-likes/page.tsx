@@ -1,0 +1,194 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Heart, MessageCircle, HeartOff } from 'lucide-react'
+
+interface Character {
+  id: string
+  name: string
+  description?: string
+  avatar?: string
+  categories?: string
+  creator: {
+    name?: string
+  }
+  _count?: {
+    likes: number
+    chats: number
+  }
+  isLiked?: boolean
+}
+
+export default function MyLikesPage() {
+  const [characters, setCharacters] = useState<Character[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchLikedCharacters()
+  }, [])
+
+  const fetchLikedCharacters = async () => {
+    try {
+      const response = await fetch('/api/my-likes')
+      if (response.ok) {
+        const data = await response.json()
+        setCharacters(data)
+      }
+    } catch (error) {
+      console.error('Failed to fetch liked characters:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const toggleLike = async (characterId: string, e: React.MouseEvent) => {
+    e.stopPropagation()
+    e.preventDefault()
+    
+    try {
+      const character = characters.find(c => c.id === characterId)
+      if (!character) return
+
+      const response = await fetch(`/api/characters/${characterId}/like`, {
+        method: character.isLiked ? 'DELETE' : 'POST'
+      })
+
+      if (response.ok) {
+        setCharacters(prev => prev.map(char => 
+          char.id === characterId 
+            ? { 
+                ...char, 
+                isLiked: !char.isLiked,
+                _count: {
+                  ...char._count,
+                  likes: (char._count?.likes || 0) + (char.isLiked ? -1 : 1)
+                }
+              }
+            : char
+        ))
+      }
+    } catch (error) {
+      console.error('Failed to toggle like:', error)
+    }
+  }
+
+  const unlikeCharacter = async (characterId: string) => {
+    try {
+      const response = await fetch(`/api/characters/${characterId}/like`, {
+        method: 'DELETE'
+      })
+
+      if (response.ok) {
+        setCharacters(prev => prev.filter(char => char.id !== characterId))
+      }
+    } catch (error) {
+      console.error('Failed to unlike character:', error)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Navigation */}
+      <nav className="border-b">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-8">
+              <h1 className="text-xl font-bold">聊天AI</h1>
+              <div className="hidden md:flex space-x-6">
+                <a href="/" className="text-muted-foreground hover:text-primary transition-colors">首页</a>
+                <a href="/recent-chats" className="text-muted-foreground hover:text-primary transition-colors">最近聊天</a>
+                <a href="/my-characters" className="text-muted-foreground hover:text-primary transition-colors">我的角色</a>
+                <a href="/my-likes" className="text-foreground hover:text-primary transition-colors font-medium">我的喜欢</a>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button size="sm" className="bg-pink-500 hover:bg-pink-600">
+                创建
+              </Button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Header */}
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold mb-2">我的喜欢</h1>
+          <p className="text-muted-foreground">你喜欢的角色</p>
+        </div>
+
+        {/* Character Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[...Array(8)].map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <CardContent className="p-4">
+                  <div className="w-full h-48 bg-muted rounded-lg mb-4"></div>
+                  <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
+                  <div className="h-3 bg-muted rounded w-1/2"></div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : characters.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {characters.map((character) => (
+              <Card key={character.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                <CardContent className="p-4">
+                  <div className="relative mb-4">
+                    <Avatar className="w-full h-48 rounded-lg">
+                      <AvatarImage src={character.avatar} alt={character.name} />
+                      <AvatarFallback className="text-2xl rounded-lg">
+                        {character.name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className={`absolute top-2 right-2 p-2 h-8 w-8 rounded-full bg-background/80 hover:bg-background transition-all duration-200 ${
+                        character.isLiked ? 'text-pink-500 hover:text-pink-600 scale-110' : 'text-muted-foreground hover:text-pink-500 hover:scale-110'
+                      }`}
+                      onClick={(e) => toggleLike(character.id, e)}
+                    >
+                      <Heart className={`h-4 w-4 transition-all duration-200 ${character.isLiked ? 'fill-current scale-110' : ''}`} />
+                    </Button>
+                  </div>
+                  <h3 className="font-semibold text-lg mb-1">{character.name}</h3>
+                  <p className="text-sm text-muted-foreground mb-2">作者：{character.creator?.name || '匿名'}</p>
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                    {character.description}
+                  </p>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <Heart className="h-4 w-4 text-pink-500" />
+                      {character._count?.likes || 0}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <MessageCircle className="h-4 w-4" />
+                      {character._count?.chats || 0}
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="p-4 pt-0">
+                  <Button className="w-full bg-pink-500 hover:bg-pink-600">
+                    聊天
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground mb-4">你还没有喜欢任何角色。</p>
+            <Button className="bg-pink-500 hover:bg-pink-600" onClick={() => window.location.href = '/'}>
+              浏览角色
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

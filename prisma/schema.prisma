@@ -1,0 +1,105 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  avatar    String?
+  credits   Int      @default(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  characters Character[]
+  chats      Chat[]
+  likes      Like[]
+  messages   Message[]
+}
+
+model Character {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  avatar      String?
+  firstMessage String?
+  categories  String? // JSON array of categories
+  visibility  Visibility @default(PUBLIC)
+  gender      Gender?
+  sfw         Boolean  @default(true)
+  creatorId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator   User      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  chats     Chat[]
+  likes     Like[]
+  messages  Message[]
+}
+
+model Chat {
+  id         String   @id @default(cuid())
+  userId     String
+  characterId String
+  title      String?
+  isPinned   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  messages Message[]
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  content    String
+  role       Role     @default(USER)
+  chatId     String
+  userId     String?
+  characterId String?
+  createdAt  DateTime @default(now())
+
+  chat     Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id])
+  character Character? @relation(fields: [characterId], references: [id])
+}
+
+model Like {
+  id         String   @id @default(cuid())
+  userId     String
+  characterId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, characterId])
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum Role {
+  USER
+  ASSISTANT
+}
