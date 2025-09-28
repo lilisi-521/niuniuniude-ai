@@ -31,6 +31,7 @@ interface AuthState {
   user: User | null
   isLoading: boolean
   isAuthenticated: boolean
+  isInitialized: boolean // Add this to track if initial auth check is complete
 }
 
 type AuthAction =
@@ -45,6 +46,7 @@ const initialState: AuthState = {
   user: null,
   isLoading: true,
   isAuthenticated: false,
+  isInitialized: false,
 }
 
 function authReducer(state: AuthState, action: AuthAction): AuthState {
@@ -57,6 +59,7 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
         user: action.payload,
         isAuthenticated: true,
         isLoading: false,
+        isInitialized: true,
       }
     case 'LOGIN_ERROR':
       return {
@@ -64,6 +67,7 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
         user: null,
         isAuthenticated: false,
         isLoading: false,
+        isInitialized: true,
       }
     case 'LOGOUT':
       return {
@@ -71,6 +75,7 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
         user: null,
         isAuthenticated: false,
         isLoading: false,
+        isInitialized: true,
       }
     case 'SET_LOADING':
       return { ...state, isLoading: action.payload }
@@ -105,22 +110,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const checkSession = async () => {
       try {
+        console.log('AuthContext: Checking session...')
         const token = localStorage.getItem('auth-token')
+        console.log('AuthContext: Token found:', !!token)
+        
         if (token) {
           // In a real app, you would validate the token here
           // For now, we'll just check if user data exists
           const userData = localStorage.getItem('user-data')
+          console.log('AuthContext: User data found:', !!userData)
+          
           if (userData) {
             const user = JSON.parse(userData)
+            console.log('AuthContext: Parsed user data:', user)
             dispatch({ type: 'LOGIN_SUCCESS', payload: user })
           } else {
+            console.log('AuthContext: No user data found, dispatching login error')
             dispatch({ type: 'LOGIN_ERROR' })
           }
         } else {
+          console.log('AuthContext: No token found, dispatching login error')
           dispatch({ type: 'LOGIN_ERROR' })
         }
       } catch (error) {
-        console.error('Session check error:', error)
+        console.error('AuthContext: Session check error:', error)
         dispatch({ type: 'LOGIN_ERROR' })
       }
     }
@@ -167,6 +180,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'LOGIN_START' })
     
     try {
+      console.log('AuthContext: Sending registration request...', data)
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: {
@@ -176,18 +190,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       const responseData = await response.json()
+      console.log('AuthContext: Registration response:', responseData)
 
       if (!response.ok) {
         throw new Error(responseData.error || 'Registration failed')
       }
 
       // Store user data
+      console.log('AuthContext: Storing user data in localStorage...')
       localStorage.setItem('user-data', JSON.stringify(responseData.user))
       localStorage.setItem('auth-token', 'dummy-token') // Replace with real JWT
       
+      console.log('AuthContext: Dispatching login success...')
       dispatch({ type: 'LOGIN_SUCCESS', payload: responseData.user })
     } catch (error) {
-      console.error('Registration error:', error)
+      console.error('AuthContext: Registration error:', error)
       dispatch({ type: 'LOGIN_ERROR' })
       throw error
     }

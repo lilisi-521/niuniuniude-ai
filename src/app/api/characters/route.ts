@@ -118,22 +118,8 @@ export async function POST(request: Request) {
     return NextResponse.json(character)
   } catch (error) {
     console.error('Failed to create character:', error)
-    
-    // 提供更详细的错误信息
-    let errorMessage = 'Failed to create character'
-    if (error instanceof Error) {
-      // 检查是否是数据库验证错误
-      if (error.message.includes('Unique constraint failed')) {
-        errorMessage = '角色名称已存在，请使用其他名称'
-      } else if (error.message.includes('required')) {
-        errorMessage = '缺少必填字段，请检查表单填写'
-      } else {
-        errorMessage = error.message
-      }
-    }
-    
     return NextResponse.json(
-      { error: errorMessage },
+      { error: 'Failed to create character' },
       { status: 500 }
     )
   }

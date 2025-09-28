@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { ArrowLeft, Upload, Check, Volume2 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { getUserHeaders } from '@/lib/auth'
+import { useAuth } from '@/contexts/AuthContext'
 
 interface Character {
   id: string
@@ -23,6 +24,7 @@ interface Character {
 export default function CreateCharacterPage() {
   const router = useRouter()
   const { toast } = useToast()
+  const { user, isAuthenticated, isInitialized } = useAuth()
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -36,8 +38,15 @@ export default function CreateCharacterPage() {
   })
   const [previewCharacter, setPreviewCharacter] = useState<Character | null>(null)
   const [loading, setLoading] = useState(false)
-
   const [uploading, setUploading] = useState(false)
+
+  // Redirect to login if not authenticated and initialization is complete
+  useEffect(() => {
+    if (isInitialized && !isAuthenticated && !user) {
+      console.log('CreateCharacterPage: User not authenticated, redirecting to login...')
+      router.push('/login')
+    }
+  }, [isAuthenticated, user, isInitialized, router])
 
   const categoryOptions = [
     'Anime', 'Realistic', 'Fantasy', 'Sci-Fi', 'Romance', 'Adventure', 
@@ -104,31 +113,26 @@ export default function CreateCharacterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // Check if user is authenticated
+    if (!isAuthenticated || !user) {
+      toast({
+        title: "请先登录",
+        description: "您需要先登录才能创建角色。",
+        variant: "destructive",
+      })
+      router.push('/login')
+      return
+    }
+    
     setLoading(true)
 
     try {
-      // 验证必填字段
-      if (!formData.name.trim()) {
-        throw new Error('角色名称不能为空')
-      }
-      if (!formData.description.trim()) {
-        throw new Error('角色描述不能为空')
-      }
-      if (!formData.firstMessage.trim()) {
-        throw new Error('第一条消息不能为空')
-      }
-      if (formData.categories.length === 0) {
-        throw new Error('请至少选择一个分类')
-      }
-      
-      // 获取用户认证头
-      const authHeaders = getUserHeaders()
-      
       const response = await fetch('/api/characters', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...authHeaders
+          ...getUserHeaders()
         },
         body: JSON.stringify(formData)
       })
@@ -271,26 +275,24 @@ export default function CreateCharacterPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="description">角色描述 *</Label>
+                  <Label htmlFor="description">角色描述</Label>
                   <Textarea
                     id="description"
                     value={formData.description}
                     onChange={(e) => handleInputChange('description', e.target.value)}
                     placeholder="描述你角色的个性、背景和特点"
                     rows={4}
-                    required
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="firstMessage">第一条消息 *</Label>
+                  <Label htmlFor="firstMessage">第一条消息</Label>
                   <Textarea
                     id="firstMessage"
                     value={formData.firstMessage}
                     onChange={(e) => handleInputChange('firstMessage', e.target.value)}
                     placeholder="你的角色应该先说什么？"
                     rows={2}
-                    required
                   />
                 </div>
 
@@ -396,7 +398,7 @@ export default function CreateCharacterPage() {
                 <Button 
                   type="submit" 
                   className="w-full bg-pink-500 hover:bg-pink-600"
-                  disabled={loading || !formData.name || !formData.description || !formData.firstMessage}
+                  disabled={loading || !formData.name || formData.categories.length === 0}
                 >
                   {loading ? '创建中...' : '创建角色'}
                 </Button>

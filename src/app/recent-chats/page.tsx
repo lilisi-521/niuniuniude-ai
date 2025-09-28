@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -31,13 +32,24 @@ interface Chat {
 }
 
 export default function RecentChatsPage() {
+  const router = useRouter()
   const [chats, setChats] = useState<Chat[]>([])
   const [loading, setLoading] = useState(true)
-  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { isAuthenticated, isInitialized } = useAuth()
+
+  // Redirect to login if not authenticated and initialization is complete
+  useEffect(() => {
+    if (isInitialized && !isAuthenticated) {
+      console.log('RecentChatsPage: User not authenticated, redirecting to login...')
+      router.push('/login')
+    }
+  }, [isAuthenticated, isInitialized, router])
 
   useEffect(() => {
-    fetchChats()
-  }, [])
+    if (isInitialized && isAuthenticated) {
+      fetchChats()
+    }
+  }, [isInitialized, isAuthenticated])
 
   const fetchChats = async () => {
     try {
@@ -126,11 +138,13 @@ export default function RecentChatsPage() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <Button size="sm" className="bg-pink-500 hover:bg-pink-600" onClick={() => window.location.href = '/create'}>
+              <Button size="sm" className="bg-pink-500 hover:bg-pink-600" onClick={() => router.push('/create')}>
                 <Plus className="h-4 w-4 mr-2" />
                 创建
               </Button>
-              {!authLoading && (
+              {!isInitialized ? (
+                <div className="h-8 w-8 rounded-full bg-muted animate-pulse"></div>
+              ) : (
                 isAuthenticated ? <UserAvatar /> : <AuthButtons />
               )}
             </div>

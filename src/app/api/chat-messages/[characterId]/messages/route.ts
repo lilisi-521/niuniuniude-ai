@@ -134,63 +134,27 @@ export async function POST(
       )
     }
 
-    // 获取最近的对话历史，用于生成更相关的回复
-    const recentMessages = await db.message.findMany({
-      where: { chatId: chat.id },
-      orderBy: { createdAt: 'desc' },
-      take: 5 // 获取最近5条消息
-    })
+    // Generate AI response using ZAI
+    const zai = await ZAI.create()
     
-    // 根据角色设定和用户输入生成动态回复
-    const generateDynamicResponse = () => {
-      // 基础角色信息
-      const roleInfo = {
-        name: character.name,
-        description: character.description || '',
-        personality: character.personality || '',
-        background: character.background || '',
-        firstMessage: character.firstMessage || ''
-      }
-      
-      // 简单的关键词匹配来生成更相关的回复
-      const userInput = content.toLowerCase()
-      
-      // 如果是第一条消息，使用角色的firstMessage
-      if (recentMessages.length <= 1) {
-        return roleInfo.firstMessage || `你好！我是${roleInfo.name}。${roleInfo.description ? roleInfo.description : '很高兴能和你聊天！'}`
-      }
-      
-      // 根据用户输入的关键词生成不同的回复
-      if (userInput.includes('你好') || userInput.includes('嗨') || userInput.includes('哈喽')) {
-        return `你好！很高兴再次和你交流，我是${roleInfo.name}。今天有什么我可以帮助你的吗？`
-      }
-      
-      if (userInput.includes('你是谁') || userInput.includes('介绍') || userInput.includes('身份')) {
-        return `我是${roleInfo.name}。${roleInfo.description ? roleInfo.description + ' ' : ''}${roleInfo.background ? roleInfo.background : '我是一个AI助手，随时为你提供帮助。'}`
-      }
-      
-      if (userInput.includes('喜欢') || userInput.includes('爱好')) {
-        return roleInfo.personality ? 
-          `${roleInfo.personality}` : 
-          `作为${roleInfo.name}，我${Math.random() > 0.5 ? '喜欢交流和帮助他人' : '专注于提供有用的信息和建议'}`
-      }
-      
-      if (userInput.includes('再见') || userInput.includes('拜拜') || userInput.includes('下次聊')) {
-        return `好的，很高兴和你聊天！下次有需要时，随时来找我。再见！`
-      }
-      
-      // 生成一些通用的回复模板，并随机选择一个
-      const genericResponses = [
-        `这个问题很有趣！作为${roleInfo.name}，我认为${Math.random() > 0.5 ? '这值得深入探讨' : '有很多不同的角度可以考虑'}`,
-        `谢谢你的提问！关于这个，我可以分享一些见解：${Math.random() > 0.5 ? '每个情况都有其独特性' : '我们可以从多个维度来思考'}`,
-        `我理解你的想法。作为${roleInfo.name}，我想补充一点：${Math.random() > 0.5 ? '保持开放的心态很重要' : '细节往往决定成败'}`,
-        `这是个很好的话题！${roleInfo.name}认为${Math.random() > 0.5 ? '我们应该综合考虑各种因素' : '实践是检验真理的唯一标准'}`
+    const systemPrompt = `你是${character.name}。${character.description || ''}。 
+    ${character.firstMessage ? `你的第一条消息应该是：${character.firstMessage}` : ''}。
+    请保持角色设定，以${character.name}的身份回应。`
+
+    const completion = await zai.chat.completions.create({
+      messages: [
+        {
+          role: 'system',
+          content: systemPrompt
+        },
+        {
+          role: 'user',
+          content: content
+        }
       ]
-      
-      return genericResponses[Math.floor(Math.random() * genericResponses.length)]
-    }
-    
-    const aiResponse = generateDynamicResponse()
+    })
+
+    const aiResponse = completion.choices[0]?.message?.content || '我明白了。告诉我更多。'
 
     // Save AI response
     const aiMessage = await db.message.create({

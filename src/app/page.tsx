@@ -1,15 +1,16 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Heart, MessageCircle, Plus, Search } from 'lucide-react'
 import { UserAvatar, AuthButtons } from '@/components/auth/UserAvatar'
+import { LoginPrompt } from '@/components/auth/LoginPrompt'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
-import { useRealtimeUpdates } from '@/hooks/useRealtimeUpdates'
 
 interface Character {
   id: string
@@ -29,77 +30,78 @@ interface Character {
 }
 
 export default function Home() {
+  const router = useRouter()
   const [characters, setCharacters] = useState<Character[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
-  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { isAuthenticated, isInitialized } = useAuth()
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false)
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
-  const categories = [
-    { id: 'all', label: '全部' },
-    { id: 'new', label: '最新' },
-    { id: 'hot', label: '热门' },
-    { id: 'female', label: '女性' },
-    { id: 'male', label: '男性' },
-    { id: 'anime', label: '动漫' },
-    { id: 'realistic', label: '写实' },
-  ]
-
-  // Set up real-time updates for all characters
-  useRealtimeUpdates(undefined, {
-    onLikeUpdate: (data) => {
-      console.log('Real-time like update received:', data)
-      // Update the specific character's like count
-      setCharacters(prev => prev.map(char => 
-        char.id === data.characterId 
-          ? { 
-              ...char, 
-              _count: {
-                ...char._count,
-                likes: data.likesCount
-              }
-            }
-          : char
-      ))
-    },
-    onChatUpdate: (data) => {
-      console.log('Real-time chat update received:', data)
-      // Update the specific character's chat count
-      setCharacters(prev => prev.map(char => 
-        char.id === data.characterId 
-          ? { 
-              ...char, 
-              _count: {
-                ...char._count,
-                chats: data.chatsCount
-              }
-            }
-          : char
-      ))
+  const handleCreateClick = () => {
+    if (!isInitialized) {
+      setTimeout(() => {
+        if (!isAuthenticated) {
+          setShowLoginPrompt(true)
+          setPendingAction(() => () => router.push('/create'))
+        } else {
+          router.push('/create')
+        }
+      }, 100)
+      return
     }
-  })
-
-  useEffect(() => {
-    fetchCharacters()
-  }, [])
-
-  const fetchCharacters = async () => {
-    try {
-      const response = await fetchWithAuth('/api/characters')
-      if (response.ok) {
-        const data = await response.json()
-        setCharacters(data)
-      }
-    } catch (error) {
-      console.error('Failed to fetch characters:', error)
-    } finally {
-      setLoading(false)
+    
+    if (!isAuthenticated) {
+      setShowLoginPrompt(true)
+      setPendingAction(() => () => router.push('/create'))
+    } else {
+      router.push('/create')
     }
   }
 
-  const toggleLike = async (characterId: string, e: React.MouseEvent) => {
+  const handleChatClick = (characterId: string) => {
+    if (!isInitialized) {
+      setTimeout(() => {
+        if (!isAuthenticated) {
+          setShowLoginPrompt(true)
+          setPendingAction(() => () => router.push(`/chat/${characterId}`))
+        } else {
+          router.push(`/chat/${characterId}`)
+        }
+      }, 100)
+      return
+    }
+    
+    if (!isAuthenticated) {
+      setShowLoginPrompt(true)
+      setPendingAction(() => () => router.push(`/chat/${characterId}`))
+    } else {
+      router.push(`/chat/${characterId}`)
+    }
+  }
+
+  const handleLikeClick = async (characterId: string, e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
+    
+    if (!isInitialized) {
+      setTimeout(() => {
+        if (!isAuthenticated) {
+          setShowLoginPrompt(true)
+          setPendingAction(() => () => handleLikeClick(characterId, e))
+        } else {
+          handleLikeClick(characterId, e)
+        }
+      }, 100)
+      return
+    }
+    
+    if (!isAuthenticated) {
+      setShowLoginPrompt(true)
+      setPendingAction(() => () => handleLikeClick(characterId, e))
+      return
+    }
     
     try {
       const character = characters.find(c => c.id === characterId)
@@ -130,6 +132,53 @@ export default function Home() {
       }
     } catch (error) {
       console.error('Failed to toggle like:', error)
+    }
+  }
+
+  const handleLoginSuccess = () => {
+    setShowLoginPrompt(false)
+    if (pendingAction) {
+      pendingAction()
+      setPendingAction(null)
+    }
+  }
+
+  const categories = [
+    { id: 'all', label: '全部' },
+    { id: 'new', label: '最新' },
+    { id: 'hot', label: '热门' },
+    { id: 'female', label: '女性' },
+    { id: 'male', label: '男性' },
+    { id: 'anime', label: '动漫' },
+    { id: 'realistic', label: '写实' },
+  ]
+
+  useEffect(() => {
+    fetchCharacters()
+  }, [])
+
+  // Fallback: Set loading to false after 3 seconds regardless
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false)
+    }, 3000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const fetchCharacters = async () => {
+    try {
+      const response = await fetch('/api/characters')
+      
+      if (response.ok) {
+        const data = await response.json()
+        setCharacters(data)
+      } else {
+        console.error('Failed to fetch characters:', response.status, response.statusText)
+      }
+    } catch (error) {
+      console.error('Failed to fetch characters:', error)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -176,11 +225,13 @@ export default function Home() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <Button size="sm" className="bg-pink-500 hover:bg-pink-600" onClick={() => window.location.href = '/create'}>
+              <Button size="sm" className="bg-pink-500 hover:bg-pink-600" onClick={handleCreateClick}>
                 <Plus className="h-4 w-4 mr-2" />
                 创建
               </Button>
-              {!authLoading && (
+              {!isInitialized ? (
+                <div className="h-8 w-8 rounded-full bg-muted animate-pulse"></div>
+              ) : (
                 isAuthenticated ? <UserAvatar /> : <AuthButtons />
               )}
             </div>
@@ -241,7 +292,7 @@ export default function Home() {
                       className={`absolute top-2 right-2 p-2 h-8 w-8 rounded-full bg-background/80 hover:bg-background transition-all duration-200 ${
                         character.isLiked ? 'text-pink-500 hover:text-pink-600 scale-110' : 'text-muted-foreground hover:text-pink-500 hover:scale-110'
                       }`}
-                      onClick={(e) => toggleLike(character.id, e)}
+                      onClick={(e) => handleLikeClick(character.id, e)}
                     >
                       <Heart className={`h-4 w-4 transition-all duration-200 ${character.isLiked ? 'fill-current scale-110' : ''}`} />
                     </Button>
@@ -263,7 +314,7 @@ export default function Home() {
                   </div>
                 </CardContent>
                 <CardFooter className="p-4 pt-0">
-                  <Button className="w-full bg-pink-500 hover:bg-pink-600" onClick={() => window.location.href = `/chat/${character.id}`}>
+                  <Button className="w-full bg-pink-500 hover:bg-pink-600" onClick={() => handleChatClick(character.id)}>
                     聊天
                   </Button>
                 </CardFooter>
@@ -278,6 +329,18 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {/* Login Prompt Modal */}
+      {showLoginPrompt && (
+        <LoginPrompt 
+          message="请先登录以执行此操作"
+          redirectPath={pendingAction ? 
+            (pendingAction.toString().includes('/create') ? '/create' : 
+             pendingAction.toString().includes('/chat/') ? '/chat/' : '/') 
+            : undefined
+          }
+        />
+      )}
     </div>
   )
 }

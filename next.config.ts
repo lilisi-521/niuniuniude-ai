@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
     // 构建时忽略ESLint错误
     ignoreDuringBuilds: true,
   },
+  // 支持standalone构建
+  output: 'standalone',
+  experimental: {
+    // 优化构建
+    optimizePackageImports: ['lucide-react', '@radix-ui/react-*']
+  }
 };
 
 export default nextConfig;

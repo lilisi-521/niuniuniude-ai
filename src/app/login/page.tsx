@@ -22,7 +22,15 @@ export default function LoginPage() {
 
     try {
       await login(email, password)
-      router.push('/')
+      
+      // Check if there's a redirect path stored
+      const redirectPath = sessionStorage.getItem('redirect-after-login')
+      if (redirectPath) {
+        sessionStorage.removeItem('redirect-after-login')
+        router.push(redirectPath)
+      } else {
+        router.push('/')
+      }
     } catch (error) {
       setError(error instanceof Error ? error.message : '登录失败')
     }

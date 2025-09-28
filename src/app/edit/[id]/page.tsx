@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { ArrowLeft, Upload, Check, Volume2 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { useAuth } from '@/contexts/AuthContext'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 interface Character {
   id: string
@@ -29,6 +31,7 @@ export default function EditCharacterPage() {
   const router = useRouter()
   const params = useParams()
   const { toast } = useToast()
+  const { isAuthenticated, isInitialized, user } = useAuth()
   const characterId = params.id as string
   
   const [formData, setFormData] = useState({
@@ -64,15 +67,23 @@ export default function EditCharacterPage() {
     { value: 'ANIME_STYLE', label: '动漫风格声', description: '动漫风格的声音' }
   ]
 
+  // Redirect to login if not authenticated and initialization is complete
   useEffect(() => {
-    if (characterId) {
+    if (isInitialized && !isAuthenticated && !user) {
+      console.log('EditCharacterPage: User not authenticated, redirecting to login...')
+      router.push('/login')
+    }
+  }, [isAuthenticated, user, isInitialized, router])
+
+  useEffect(() => {
+    if (characterId && isInitialized && isAuthenticated) {
       fetchCharacter()
     }
-  }, [characterId])
+  }, [characterId, isInitialized, isAuthenticated])
 
   const fetchCharacter = async () => {
     try {
-      const response = await fetch(`/api/characters/${characterId}`)
+      const response = await fetchWithAuth(`/api/characters/${characterId}`)
       if (response.ok) {
         const character: Character = await response.json()
         
@@ -119,11 +130,8 @@ export default function EditCharacterPage() {
 
   const previewVoice = async (voice: string) => {
     try {
-      const response = await fetch('/api/text-to-speech', {
+      const response = await fetchWithAuth('/api/text-to-speech', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify({ 
           text: '你好，我是你的AI伙伴，很高兴认识你！',
           voice: voice,
@@ -157,14 +165,23 @@ export default function EditCharacterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // Check if user is authenticated
+    if (!isAuthenticated || !user) {
+      toast({
+        title: "请先登录",
+        description: "您需要先登录才能编辑角色。",
+        variant: "destructive",
+      })
+      router.push('/login')
+      return
+    }
+    
     setLoading(true)
 
     try {
-      const response = await fetch(`/api/characters/${characterId}`, {
+      const response = await fetchWithAuth(`/api/characters/${characterId}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify(formData)
       })
 
@@ -205,7 +222,7 @@ export default function EditCharacterPage() {
       const formData = new FormData()
       formData.append('file', file)
 
-      const response = await fetch('/api/upload', {
+      const response = await fetchWithAuth('/api/upload', {
         method: 'POST',
         body: formData
       })

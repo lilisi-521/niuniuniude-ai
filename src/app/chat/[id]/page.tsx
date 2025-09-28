@@ -10,7 +10,8 @@ import { Send, ArrowLeft, Crown, Volume2, VolumeX } from 'lucide-react'
 import { SpeechRecognition } from '@/components/SpeechRecognition'
 import { TextToSpeech } from '@/components/TextToSpeech'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
-import { useToast } from '@/hooks/use-toast'
+import { useAuth } from '@/contexts/AuthContext'
+import { useRouter } from 'next/navigation'
 
 interface Message {
   id: string
@@ -29,21 +30,31 @@ interface Character {
 
 export default function ChatPage() {
   const params = useParams()
+  const router = useRouter()
   const characterId = params.id as string
+  const { isAuthenticated, isInitialized, user } = useAuth()
   const [messages, setMessages] = useState<Message[]>([])
   const [inputMessage, setInputMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [character, setCharacter] = useState<Character | null>(null)
   const [isMuted, setIsMuted] = useState(false)
+  const [authError, setAuthError] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const { toast } = useToast()
+
+  // Redirect to login if not authenticated and initialization is complete
+  useEffect(() => {
+    if (isInitialized && !isAuthenticated) {
+      console.log('ChatPage: User not authenticated, showing login prompt...')
+      setAuthError(true)
+    }
+  }, [isAuthenticated, isInitialized, router])
 
   useEffect(() => {
-    if (characterId) {
+    if (characterId && isInitialized && isAuthenticated && !authError) {
       fetchCharacter()
       fetchMessages()
     }
-  }, [characterId])
+  }, [characterId, isInitialized, isAuthenticated, authError])
 
   useEffect(() => {
     scrollToBottom()
@@ -59,6 +70,11 @@ export default function ChatPage() {
       if (response.ok) {
         const data = await response.json()
         setCharacter(data)
+      } else if (response.status === 401) {
+        console.log('ChatPage: Authentication failed, showing login prompt...')
+        setAuthError(true)
+      } else {
+        console.error('Failed to fetch character:', response.status, response.statusText)
       }
     } catch (error) {
       console.error('Failed to fetch character:', error)
@@ -71,6 +87,11 @@ export default function ChatPage() {
       if (response.ok) {
         const data = await response.json()
         setMessages(data)
+      } else if (response.status === 401) {
+        console.log('ChatPage: Authentication failed, showing login prompt...')
+        setAuthError(true)
+      } else {
+        console.error('Failed to fetch messages:', response.status, response.statusText)
       }
     } catch (error) {
       console.error('Failed to fetch messages:', error)
@@ -105,6 +126,13 @@ export default function ChatPage() {
       if (response.ok) {
         const data = await response.json()
         setMessages(prev => [...prev, data])
+      } else if (response.status === 401) {
+        console.log('ChatPage: Authentication failed, showing login prompt...')
+        setAuthError(true)
+        // 如果发送失败，移除用户消息
+        if (userMessageId) {
+          setMessages(prev => prev.filter(msg => msg.id !== userMessageId))
+        }
       } else {
         console.error('AI响应失败:', response.status, response.statusText)
         const errorText = await response.text()
@@ -125,7 +153,7 @@ export default function ChatPage() {
         setMessages(prev => prev.filter(msg => msg.id !== userMessageId))
       }
       
-      toast?.({ title: '消息发送失败', description: '请重试', variant: 'destructive' })
+      alert('消息发送失败，请重试')
     } finally {
       setLoading(false)
     }
@@ -160,12 +188,60 @@ export default function ChatPage() {
   // 处理语音识别错误
   const handleSpeechError = (error: string) => {
     console.error('聊天页面语音识别错误:', error)
-    // 使用toast替代alert，提供更好的用户体验
-    toast?.({ title: '语音识别错误', description: error, variant: 'destructive' })
+    alert(error)
   }
 
   const toggleMute = () => {
     setIsMuted(!isMuted)
+  }
+
+  const handleLogin = () => {
+    sessionStorage.setItem('redirect-after-login', `/chat/${characterId}`)
+    router.push('/login')
+  }
+
+  const handleRegister = () => {
+    sessionStorage.setItem('redirect-after-login', `/chat/${characterId}`)
+    router.push('/register')
+  }
+
+  // Show login prompt if user is not authenticated
+  if (authError) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="max-w-md w-full space-y-6">
+          <div className="text-center">
+            <h2 className="text-2xl font-bold mb-2">需要登录</h2>
+            <p className="text-muted-foreground mb-6">
+              请先登录以开始与AI角色对话
+            </p>
+          </div>
+          
+          <div className="space-y-4">
+            <Button 
+              onClick={handleLogin} 
+              className="w-full bg-pink-500 hover:bg-pink-600"
+            >
+              登录
+            </Button>
+            <Button 
+              onClick={handleRegister} 
+              variant="outline" 
+              className="w-full"
+            >
+              注册新账户
+            </Button>
+            <Button 
+              onClick={() => router.push('/')} 
+              variant="ghost" 
+              className="w-full"
+            >
+              返回首页
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -26,13 +27,24 @@ interface Character {
 }
 
 export default function MyLikesPage() {
+  const router = useRouter()
   const [characters, setCharacters] = useState<Character[]>([])
   const [loading, setLoading] = useState(true)
-  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { isAuthenticated, isInitialized } = useAuth()
+
+  // Redirect to login if not authenticated and initialization is complete
+  useEffect(() => {
+    if (isInitialized && !isAuthenticated) {
+      console.log('MyLikesPage: User not authenticated, redirecting to login...')
+      router.push('/login')
+    }
+  }, [isAuthenticated, isInitialized, router])
 
   useEffect(() => {
-    fetchLikedCharacters()
-  }, [])
+    if (isInitialized && isAuthenticated) {
+      fetchLikedCharacters()
+    }
+  }, [isInitialized, isAuthenticated])
 
   const fetchLikedCharacters = async () => {
     try {
@@ -93,6 +105,10 @@ export default function MyLikesPage() {
     }
   }
 
+  const handleChatClick = (characterId: string) => {
+    router.push(`/chat/${characterId}`)
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
@@ -109,11 +125,13 @@ export default function MyLikesPage() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <Button size="sm" className="bg-pink-500 hover:bg-pink-600" onClick={() => window.location.href = '/create'}>
+              <Button size="sm" className="bg-pink-500 hover:bg-pink-600" onClick={() => router.push('/create')}>
                 <Plus className="h-4 w-4 mr-2" />
                 创建
               </Button>
-              {!authLoading && (
+              {!isInitialized ? (
+                <div className="h-8 w-8 rounded-full bg-muted animate-pulse"></div>
+              ) : (
                 isAuthenticated ? <UserAvatar /> : <AuthButtons />
               )}
             </div>
@@ -181,7 +199,7 @@ export default function MyLikesPage() {
                   </div>
                 </CardContent>
                 <CardFooter className="p-4 pt-0">
-                  <Button className="w-full bg-pink-500 hover:bg-pink-600">
+                  <Button className="w-full bg-pink-500 hover:bg-pink-600" onClick={() => handleChatClick(character.id)}>
                     聊天
                   </Button>
                 </CardFooter>
@@ -191,7 +209,7 @@ export default function MyLikesPage() {
         ) : (
           <div className="text-center py-12">
             <p className="text-muted-foreground mb-4">你还没有喜欢任何角色。</p>
-            <Button className="bg-pink-500 hover:bg-pink-600" onClick={() => window.location.href = '/'}>
+            <Button className="bg-pink-500 hover:bg-pink-600" onClick={() => router.push('/')}>
               浏览角色
             </Button>
           </div>

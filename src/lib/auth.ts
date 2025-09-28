@@ -7,7 +7,7 @@ export async function getCurrentUser() {
     if (typeof window === 'undefined') {
       // Import headers only on server side
       const { headers } = await import('next/headers')
-      const headersList = headers()
+      const headersList = await headers()
       const userId = headersList.get('x-user-id')
       
       if (!userId) {

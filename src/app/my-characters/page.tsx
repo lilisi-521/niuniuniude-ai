@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -28,9 +29,18 @@ interface Character {
 }
 
 export default function MyCharactersPage() {
+  const router = useRouter()
   const [characters, setCharacters] = useState<Character[]>([])
   const [loading, setLoading] = useState(true)
-  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { isAuthenticated, isInitialized } = useAuth()
+
+  // Redirect to login if not authenticated and initialization is complete
+  useEffect(() => {
+    if (isInitialized && !isAuthenticated) {
+      console.log('MyCharactersPage: User not authenticated, redirecting to login...')
+      router.push('/login')
+    }
+  }, [isAuthenticated, isInitialized, router])
 
   const voiceOptions = [
     { value: 'FEMALE_GENTLE', label: '温柔女声' },
@@ -67,8 +77,10 @@ export default function MyCharactersPage() {
   }
 
   useEffect(() => {
-    fetchMyCharacters()
-  }, [])
+    if (isInitialized && isAuthenticated) {
+      fetchMyCharacters()
+    }
+  }, [isInitialized, isAuthenticated])
 
   const fetchMyCharacters = async () => {
     try {
@@ -156,11 +168,13 @@ export default function MyCharactersPage() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
-              <Button size="sm" className="bg-pink-500 hover:bg-pink-600" onClick={() => window.location.href = '/create'}>
+              <Button size="sm" className="bg-pink-500 hover:bg-pink-600" onClick={() => router.push('/create')}>
                 <Plus className="h-4 w-4 mr-2" />
                 创建
               </Button>
-              {!authLoading && (
+              {!isInitialized ? (
+                <div className="h-8 w-8 rounded-full bg-muted animate-pulse"></div>
+              ) : (
                 isAuthenticated ? <UserAvatar /> : <AuthButtons />
               )}
             </div>
@@ -266,10 +280,10 @@ export default function MyCharactersPage() {
                   </div>
                 </CardContent>
                 <CardFooter className="p-4 pt-0 flex space-x-2">
-                  <Button className="flex-1 bg-pink-500 hover:bg-pink-600" onClick={() => window.location.href = `/chat/${character.id}`}>
+                  <Button className="flex-1 bg-pink-500 hover:bg-pink-600" onClick={() => router.push(`/chat/${character.id}`)}>
                     聊天
                   </Button>
-                  <Button variant="outline" size="sm" onClick={() => window.location.href = `/edit/${character.id}`}>
+                  <Button variant="outline" size="sm" onClick={() => router.push(`/edit/${character.id}`)}>
                     <Edit className="h-4 w-4" />
                   </Button>
                   <Button 

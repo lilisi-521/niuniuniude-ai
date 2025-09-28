@@ -38,6 +38,7 @@ export default function RegisterPage() {
     }
 
     try {
+      console.log('Starting registration...')
       await register({
         email: formData.email,
         username: formData.username || undefined,
@@ -45,10 +46,23 @@ export default function RegisterPage() {
         name: formData.name || undefined,
       })
       
-      router.push('/')
+      console.log('Registration successful, waiting before redirect...')
+      // Wait a bit for AuthContext to update
+      setTimeout(() => {
+        console.log('Redirecting...')
+        // Check if there's a redirect path stored
+        const redirectPath = sessionStorage.getItem('redirect-after-login')
+        if (redirectPath) {
+          sessionStorage.removeItem('redirect-after-login')
+          router.push(redirectPath)
+        } else {
+          router.push('/')
+        }
+      }, 1000)
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : '注册失败'
       setError(errorMessage)
+      console.error('Registration failed:', errorMessage)
     }
   }
 
