@@ -1,141 +1,285 @@
-# 🚀 Welcome to Z.ai Code Scaffold
+# 🎭 AI角色扮演社区平台
 
-A modern, production-ready web application scaffold powered by cutting-edge technologies, designed to accelerate your development with [Z.ai](https://chat.z.ai)'s AI-powered coding assistance.
+一个现代化的AI角色扮演社区平台，用户可以创建、分享和与AI角色进行智能对话。支持语音交互、实时聊天、角色定制等丰富功能，打造沉浸式的AI社交体验。
 
-## ✨ Technology Stack
+## 🎯 项目目标
 
-This scaffold provides a robust foundation built with:
+### 核心愿景
+构建一个**开放、创新、有趣**的AI角色扮演社区，让每个人都能轻松创造和体验个性化的AI角色，通过自然的语音和文字交互，探索AI技术在社交娱乐领域的无限可能。
 
-### 🎯 Core Framework
-- **⚡ Next.js 15** - The React framework for production with App Router
-- **📘 TypeScript 5** - Type-safe JavaScript for better developer experience
-- **🎨 Tailwind CSS 4** - Utility-first CSS framework for rapid UI development
+### 主要目标
+- **🎨 创作自由** - 提供强大的角色定制工具，支持多维度角色属性设置
+- **🗣️ 自然交互** - 基于Web Speech API的语音识别和合成，实现流畅的语音对话
+- **🌐 社区生态** - 构建活跃的用户社区，支持角色分享、发现和互动
+- **📱 无缝体验** - 响应式设计，支持桌面端和移动端的一致体验
+- **🚀 技术创新** - 采用最新的Web技术栈，为AI应用开发提供最佳实践
 
-### 🧩 UI Components & Styling
-- **🧩 shadcn/ui** - High-quality, accessible components built on Radix UI
-- **🎯 Lucide React** - Beautiful & consistent icon library
-- **🌈 Framer Motion** - Production-ready motion library for React
-- **🎨 Next Themes** - Perfect dark mode in 2 lines of code
+## 🏗️ 技术架构选型
 
-### 📋 Forms & Validation
-- **🎣 React Hook Form** - Performant forms with easy validation
-- **✅ Zod** - TypeScript-first schema validation
+### 架构设计理念
 
-### 🔄 State Management & Data Fetching
-- **🐻 Zustand** - Simple, scalable state management
-- **🔄 TanStack Query** - Powerful data synchronization for React
-- **🌐 Axios** - Promise-based HTTP client
-
-### 🗄️ Database & Backend
-- **🗄️ Prisma** - Next-generation Node.js and TypeScript ORM
-- **🔐 NextAuth.js** - Complete open-source authentication solution
-
-### 🎨 Advanced UI Features
-- **📊 TanStack Table** - Headless UI for building tables and datagrids
-- **🖱️ DND Kit** - Modern drag and drop toolkit for React
-- **📊 Recharts** - Redefined chart library built with React and D3
-- **🖼️ Sharp** - High performance image processing
-
-### 🌍 Internationalization & Utilities
-- **🌍 Next Intl** - Internationalization library for Next.js
-- **📅 Date-fns** - Modern JavaScript date utility library
-- **🪝 ReactUse** - Collection of essential React hooks for modern development
-
-## 🎯 Why This Scaffold?
-
-- **🏎️ Fast Development** - Pre-configured tooling and best practices
-- **🎨 Beautiful UI** - Complete shadcn/ui component library with advanced interactions
-- **🔒 Type Safety** - Full TypeScript configuration with Zod validation
-- **📱 Responsive** - Mobile-first design principles with smooth animations
-- **🗄️ Database Ready** - Prisma ORM configured for rapid backend development
-- **🔐 Auth Included** - NextAuth.js for secure authentication flows
-- **📊 Data Visualization** - Charts, tables, and drag-and-drop functionality
-- **🌍 i18n Ready** - Multi-language support with Next Intl
-- **🚀 Production Ready** - Optimized build and deployment settings
-- **🤖 AI-Friendly** - Structured codebase perfect for AI assistance
-
-## 🚀 Quick Start
-
-```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Start production server
-npm start
+#### 1. **全栈TypeScript + 现代化框架**
+```
+前端: Next.js 15 (App Router) + TypeScript 5
+后端: Next.js API Routes + 自定义服务器
+数据库: Prisma ORM + SQLite
+实时通信: Socket.IO
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see your application running.
+**选型理由**：
+- **类型安全**: 端到端TypeScript确保代码质量和开发效率
+- **开发体验**: Next.js提供优秀的开发者体验和性能优化
+- **部署简单**: 单体架构便于快速迭代和部署
+- **成本控制**: SQLite降低初期运维成本
 
-## 🤖 Powered by Z.ai
+#### 2. **组件化UI系统**
+```
+UI框架: Tailwind CSS 4 + shadcn/ui
+图标库: Lucide React
+动画: Framer Motion
+主题: Next Themes (支持暗色模式)
+```
 
-This scaffold is optimized for use with [Z.ai](https://chat.z.ai) - your AI assistant for:
+**选型理由**：
+- **设计一致性**: shadcn/ui提供高质量、可访问的组件库
+- **开发效率**: Tailwind CSS的原子化CSS提升开发速度
+- **用户体验**: Framer Motion提供流畅的交互动画
+- **可维护性**: 组件化设计便于维护和扩展
 
-- **💻 Code Generation** - Generate components, pages, and features instantly
-- **🎨 UI Development** - Create beautiful interfaces with AI assistance  
-- **🔧 Bug Fixing** - Identify and resolve issues with intelligent suggestions
-- **📝 Documentation** - Auto-generate comprehensive documentation
-- **🚀 Optimization** - Performance improvements and best practices
+#### 3. **状态管理策略**
+```
+客户端状态: Zustand (轻量级状态管理)
+服务器状态: TanStack Query (数据同步和缓存)
+表单状态: React Hook Form + Zod (类型安全验证)
+```
 
-Ready to build something amazing? Start chatting with Z.ai at [chat.z.ai](https://chat.z.ai) and experience the future of AI-powered development!
+**选型理由**：
+- **简单高效**: Zustand提供简洁的状态管理API
+- **缓存优化**: TanStack Query自动处理数据缓存和同步
+- **类型安全**: Zod确保数据验证的类型安全
 
-## 📁 Project Structure
+#### 4. **语音技术集成**
+```
+语音识别: Web Speech API (SpeechRecognition)
+语音合成: Web Speech API (SpeechSynthesis)
+音频处理: MediaRecorder API
+```
+
+**选型理由**：
+- **原生支持**: 浏览器原生API，无需外部依赖
+- **成本效益**: 避免第三方语音服务的费用
+- **隐私保护**: 本地处理，保护用户隐私
+- **实时性**: 低延迟的语音交互体验
+
+### 系统架构图
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    前端层 (Frontend)                        │
+├─────────────────────────────────────────────────────────────┤
+│  Next.js 15 App Router + TypeScript                        │
+│  ├── 页面路由 (Pages)                                      │
+│  ├── 组件库 (shadcn/ui + Custom Components)                │
+│  ├── 状态管理 (Zustand + TanStack Query)                   │
+│  └── 语音交互 (Web Speech API)                             │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    API层 (Backend)                         │
+├─────────────────────────────────────────────────────────────┤
+│  Next.js API Routes + Custom Server                        │
+│  ├── RESTful API (角色、聊天、用户管理)                     │
+│  ├── Socket.IO (实时通信)                                   │
+│  ├── 文件上传 (头像、图片处理)                              │
+│  └── AI集成 (智能对话服务)                                  │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   数据层 (Data)                            │
+├─────────────────────────────────────────────────────────────┤
+│  Prisma ORM + SQLite                                       │
+│  ├── 用户管理 (User, UserProfile)                          │
+│  ├── 角色系统 (Character, Like)                            │
+│  ├── 聊天系统 (Chat, Message)                              │
+│  └── 关系管理 (外键约束、级联删除)                          │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## ⚖️ 设计权衡与决策
+
+### 1. **单体 vs 微服务架构**
+
+**选择**: 单体架构 (Monolithic)
+
+**权衡考虑**:
+- ✅ **开发效率**: 快速迭代，统一部署
+- ✅ **运维简单**: 单一部署单元，降低复杂度
+- ✅ **成本控制**: 减少基础设施成本
+- ❌ **扩展限制**: 后期可能需要重构为微服务
+
+**决策理由**: 项目初期优先快速验证产品市场契合度，单体架构能够最大化开发效率。
+
+### 2. **SQLite vs PostgreSQL/MySQL**
+
+**选择**: SQLite
+
+**权衡考虑**:
+- ✅ **部署简单**: 文件数据库，无需独立数据库服务器
+- ✅ **开发便利**: 本地开发环境配置简单
+- ✅ **成本优势**: 无需数据库服务器费用
+- ❌ **并发限制**: 写操作并发能力有限
+- ❌ **扩展性**: 大规模数据时性能瓶颈
+
+**决策理由**: 项目初期用户规模可控，SQLite能满足需求并大幅降低运维复杂度。
+
+### 3. **客户端语音 vs 服务端语音**
+
+**选择**: 客户端语音处理 (Web Speech API)
+
+**权衡考虑**:
+- ✅ **成本效益**: 无第三方API费用
+- ✅ **隐私保护**: 语音数据不离开用户设备
+- ✅ **实时性**: 无网络延迟
+- ❌ **浏览器兼容**: 部分浏览器支持有限
+- ❌ **功能限制**: 相比专业语音服务功能较少
+
+**决策理由**: 在保证核心功能的前提下，优先考虑用户隐私和成本控制。
+
+### 4. **实时通信方案**
+
+**选择**: Socket.IO + 自定义服务器
+
+**权衡考虑**:
+- ✅ **功能完整**: 支持实时双向通信
+- ✅ **兼容性好**: 自动降级到轮询
+- ✅ **集成简单**: 与Next.js良好集成
+- ❌ **服务器复杂**: 需要自定义服务器配置
+- ❌ **扩展挑战**: 多实例部署需要额外配置
+
+**决策理由**: 实时聊天是核心功能，Socket.IO提供最佳的开发体验和功能完整性。
+
+### 5. **状态管理策略**
+
+**选择**: Zustand + TanStack Query
+
+**权衡考虑**:
+- ✅ **学习成本低**: API简洁，易于上手
+- ✅ **性能优秀**: 最小化重渲染
+- ✅ **TypeScript友好**: 完整的类型支持
+- ❌ **生态相对小**: 相比Redux生态较小
+
+**决策理由**: 项目复杂度适中，优先选择简单高效的解决方案。
+
+### 6. **部署策略**
+
+**选择**: Docker容器化 + 传统部署
+
+**权衡考虑**:
+- ✅ **环境一致**: 开发、测试、生产环境一致
+- ✅ **部署简单**: 一键部署脚本
+- ✅ **扩展灵活**: 支持水平扩展
+- ❌ **资源开销**: 容器化有一定资源开销
+
+**决策理由**: 容器化能够显著提升部署效率和环境一致性。
+
+## 🚀 快速开始
+
+### Docker方式（推荐）
+```bash
+# 一键部署
+./docker-deploy.sh
+
+# 或手动运行
+docker-compose up -d
+```
+
+### 本地开发
+```bash
+# 安装依赖
+npm install
+
+# 初始化数据库
+npm run db:push
+
+# 启动开发服务器
+npm run dev
+```
+
+访问 [http://localhost:3000](http://localhost:3000) 开始体验。
+
+## 📊 核心功能
+
+- **🎭 AI角色创建** - 多维度角色属性定制，支持性格、外观、声音设置
+- **💬 智能对话** - 基于大语言模型的自然语言交互
+- **🎤 语音交互** - 语音识别输入和语音合成输出
+- **🌐 社区分享** - 角色发现、点赞、收藏等社交功能
+- **📱 响应式设计** - 完美适配桌面端和移动端
+- **🔐 用户系统** - 完整的用户注册、登录、权限管理
+- **📊 实时通信** - WebSocket实时聊天和状态同步
+
+## 📁 项目结构
 
 ```
 src/
-├── app/                 # Next.js App Router pages
-├── components/          # Reusable React components
-│   └── ui/             # shadcn/ui components
-├── hooks/              # Custom React hooks
-└── lib/                # Utility functions and configurations
+├── app/                    # Next.js App Router
+│   ├── api/               # API路由
+│   ├── chat/[id]/         # 聊天页面
+│   ├── create/            # 角色创建
+│   └── ...
+├── components/            # React组件
+│   ├── ui/               # shadcn/ui组件库
+│   ├── auth/             # 认证相关组件
+│   └── ...
+├── contexts/             # React Context
+├── hooks/                # 自定义Hooks
+├── lib/                  # 工具函数和配置
+prisma/                   # 数据库架构
+public/                   # 静态资源
+docker-compose.yml        # Docker配置
+server.ts                 # 自定义服务器
 ```
 
-## 🎨 Available Features & Components
+## 🛠️ 技术栈详情
 
-This scaffold includes a comprehensive set of modern web development tools:
+### 前端技术
+- **⚡ Next.js 15** - React全栈框架，App Router架构
+- **📘 TypeScript 5** - 类型安全的JavaScript超集
+- **🎨 Tailwind CSS 4** - 原子化CSS框架
+- **🧩 shadcn/ui** - 现代化React组件库
+- **🌈 Framer Motion** - 动画和交互库
 
-### 🧩 UI Components (shadcn/ui)
-- **Layout**: Card, Separator, Aspect Ratio, Resizable Panels
-- **Forms**: Input, Textarea, Select, Checkbox, Radio Group, Switch
-- **Feedback**: Alert, Toast (Sonner), Progress, Skeleton
-- **Navigation**: Breadcrumb, Menubar, Navigation Menu, Pagination
-- **Overlay**: Dialog, Sheet, Popover, Tooltip, Hover Card
-- **Data Display**: Badge, Avatar, Calendar
+### 后端技术
+- **🗄️ Prisma** - 现代化ORM，类型安全的数据库访问
+- **🔌 Socket.IO** - 实时双向通信
+- **🎯 AI服务集成** - 智能对话和角色扮演功能
+- **📁 Sharp** - 高性能图像处理
 
-### 📊 Advanced Data Features
-- **Tables**: Powerful data tables with sorting, filtering, pagination (TanStack Table)
-- **Charts**: Beautiful visualizations with Recharts
-- **Forms**: Type-safe forms with React Hook Form + Zod validation
+### 开发工具
+- **🐳 Docker** - 容器化部署
+- **📋 ESLint** - 代码质量检查
+- **🎯 Zod** - 运行时类型验证
+- **🪝 React Hook Form** - 高性能表单库
 
-### 🎨 Interactive Features
-- **Animations**: Smooth micro-interactions with Framer Motion
-- **Drag & Drop**: Modern drag-and-drop functionality with DND Kit
-- **Theme Switching**: Built-in dark/light mode support
+## 📚 相关文档
 
-### 🔐 Backend Integration
-- **Authentication**: Ready-to-use auth flows with NextAuth.js
-- **Database**: Type-safe database operations with Prisma
-- **API Client**: HTTP requests with Axios + TanStack Query
-- **State Management**: Simple and scalable with Zustand
+- [📖 使用指南](./USAGE.md) - 详细的安装和使用说明
+- [🏗️ 架构文档](./ARCHITECTURE.md) - 完整的系统架构设计
+- [🐳 Docker指南](./DOCKER.md) - 容器化部署说明
+- [🎤 麦克风权限](./MICROPHONE_PERMISSION_FIX.md) - 语音功能配置
 
-### 🌍 Production Features
-- **Internationalization**: Multi-language support with Next Intl
-- **Image Optimization**: Automatic image processing with Sharp
-- **Type Safety**: End-to-end TypeScript with Zod validation
-- **Essential Hooks**: 100+ useful React hooks with ReactUse for common patterns
+## 🤝 贡献指南
 
-## 🤝 Get Started with Z.ai
+欢迎提交Issue和Pull Request！请确保：
+- 遵循现有的代码风格
+- 添加适当的测试
+- 更新相关文档
 
-1. **Clone this scaffold** to jumpstart your project
-2. **Visit [chat.z.ai](https://chat.z.ai)** to access your AI coding assistant
-3. **Start building** with intelligent code generation and assistance
-4. **Deploy with confidence** using the production-ready setup
+## 📄 开源协议
+
+本项目采用 MIT 协议开源。
 
 ---
 
-Built with ❤️ for the developer community. Supercharged by [Z.ai](https://chat.z.ai) 🚀
+**🚀 开源AI角色扮演社区平台**
